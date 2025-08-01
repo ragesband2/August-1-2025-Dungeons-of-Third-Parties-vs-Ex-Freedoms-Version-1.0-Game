@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dungeons of Third Parties vs Ex Freedoms</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #111;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        
+        .game-container {
+            width: 800px;
+            height: 600px;
+            position: relative;
+            background-color: #222;
+            border: 3px solid #ff3366;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(255, 51, 102, 0.5);
+        }
+        
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            background-color: #333;
+            border-bottom: 2px solid #ff3366;
+        }
+        
+        .game-stats {
+            display: flex;
+            gap: 20px;
+            font-size: 18px;
+        }
+        
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .game-area {
+            width: 100%;
+            height: 520px;
+            position: relative;
+            background-color: #1a1a1a;
+            overflow: hidden;
+        }
+        
+        .player {
+            width: 30px;
+            height: 30px;
+            background-color: #4CAF50;
+            position: absolute;
+            border-radius: 50%;
+            z-index: 10;
+            transition: all 0.1s;
+            box-shadow: 0 0 10px rgba(76, 175, 80, 0.7);
+        }
+        
+        .enemy {
+            width: 30px;
+            height: 30px;
+            position: absolute;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+            z-index: 5;
+        }
+        
+        .ex {
+            background-color: #ff3366;
+            box-shadow: 0 0 10px rgba(255, 51, 102, 0.7);
+        }
+        
+        .ex-with-third-party {
+            background-color: #ff9933;
+            box-shadow: 0 0 10px rgba(255, 153, 51, 0.7);
+        }
+        
+        .single-ex {
+            background-color: #33ccff;
+            box-shadow: 0 0 10px rgba(51, 204, 255, 0.7);
+        }
+        
+        .bullet {
+            width: 10px;
+            height: 10px;
+            background-color: #ffff00;
+            position: absolute;
+            border-radius: 50%;
+            z-index: 8;
+            box-shadow: 0 0 8px rgba(255, 255, 0, 0.8);
+        }
+        
+        .enemy-bullet {
+            width: 10px;
+            height: 10px;
+            background-color: #ff3366;
+            position: absolute;
+            border-radius: 50%;
+            z-index: 8;
+            box-shadow: 0 0 8px rgba(255, 51, 102, 0.8);
+        }
+        
+        .wall {
+            position: absolute;
+            background-color: #555;
+            border: 1px solid #777;
+        }
+        
+        .level-complete, .game-over, .game-completed {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            display: none;
+        }
+        
+        .level-complete h2, .game-over h2, .game-completed h2 {
+            font-size: 36px;
+            margin-bottom: 20px;
+            color: #4CAF50;
+        }
+        
+        .game-over h2 {
+            color: #ff3366;
+        }
+        
+        .game-completed h2 {
+            color: #FFD700;
+            font-size: 48px;
+        }
+        
+        .level-complete button, .game-over button, .game-completed button {
+            padding: 10px 20px;
+            font-size: 18px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin: 5px;
+        }
+        
+        .game-over button {
+            background-color: #ff3366;
+        }
+        
+        .game-completed button {
+            background-color: #FFD700;
+            color: #000;
+        }
+        
+        .level-complete button:hover, .game-over button:hover, .game-completed button:hover {
+            background-color: #388E3C;
+        }
+        
+        .game-over button:hover {
+            background-color: #d32f2f;
+        }
+        
+        .game-completed button:hover {
+            background-color: #FFC107;
+        }
+        
+        .ai-voice {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            background-color: rgba(0, 0, 0, 0.7);
+            padding: 10px;
+            border-radius: 5px;
+            max-width: 300px;
+            font-size: 14px;
+            z-index: 20;
+            display: none;
+        }
+        
+        .start-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+        }
+        
+        .start-screen h1 {
+            font-size: 32px;
+            margin-bottom: 20px;
+            color: #ff3366;
+            text-align: center;
+        }
+        
+        .start-screen p {
+            margin-bottom: 30px;
+            text-align: center;
+            max-width: 600px;
+            line-height: 1.5;
+        }
+        
+        .start-screen button {
+            padding: 15px 30px;
+            font-size: 20px;
+            background-color: #ff3366;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin: 5px;
+        }
+        
+        .start-screen button:hover {
+            background-color: #d32f2f;
+        }
+        
+        .controls {
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .controls p {
+            margin: 5px 0;
+        }
+        
+        .saved-game-info {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            text-align: center;
+        }
+        
+        .kill-popup {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(0, 0, 0, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            z-index: 150;
+            display: none;
+            animation: popup 1s ease-in-out;
+        }
+        
+        @keyframes popup {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+            50% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+        
+        .kill-popup h3 {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: #FFD700;
+        }
+        
+        .kill-popup p {
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="game-header">
+            <div class="game-stats">
+                <div class="stat">
+                    <span>Level:</span>
+                    <span id="level">1</span>
+                </div>
+                <div class="stat">
+                    <span>Lives:</span>
+                    <span id="lives">3</span>
+                </div>
+                <div class="stat">
+                    <span>Score:</span>
+                    <span id="score">0</span>
+                </div>
+                <div class="stat">
+                    <span>Kills:</span>
+                    <span id="kills">0</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="game-area" id="gameArea">
+            <div class="player" id="player"></div>
+        </div>
+        
+        <div class="ai-voice" id="aiVoice"></div>
+        
+        <div class="kill-popup" id="killPopup">
+            <h3 id="killTitle">Kill Confirmed!</h3>
+            <p id="killMessage">You killed an enemy!</p>
+            <p id="killStats">Total Kills: <span id="killCount">0</span></p>
+        </div>
+        
+        <div class="start-screen" id="startScreen">
+            <h1>Dungeons of Third Parties vs Ex Freedoms</h1>
+            <p>Navigate through the maze and avoid your exes and exes with third parties! Shoot single exes to gain extra lives. Use arrow keys to move and spacebar to shoot. Don't let them catch you!</p>
+            <button id="startButton">New Game</button>
+            <button id="continueButton" style="display: none;">Continue Game</button>
+            <button id="resetButton">Reset Progress</button>
+            <div class="saved-game-info" id="savedGameInfo" style="display: none;">
+                <p>Saved Game: Level <span id="savedLevel">1</span> | Lives: <span id="savedLives">3</span> | Score: <span id="savedScore">0</span> | Kills: <span id="savedKills">0</span></p>
+            </div>
+            <div class="controls">
+                <p>Controls:</p>
+                <p>Arrow Keys - Move</p>
+                <p>Spacebar - Shoot</p>
+            </div>
+        </div>
+        
+        <div class="level-complete" id="levelComplete">
+            <h2>Level Complete!</h2>
+            <p>Well done! You've cleared this level.</p>
+            <button id="nextLevelButton">Next Level</button>
+        </div>
+        
+        <div class="game-over" id="gameOver">
+            <h2>Game Over!</h2>
+            <p>Your exes got you! Try again.</p>
+            <button id="restartButton">Restart Game</button>
+            <button id="mainMenuButton">Main Menu</button>
+        </div>
+        
+        <div class="game-completed" id="gameCompleted">
+            <h2>Congratulations!</h2>
+            <p>You've completed all 100 levels! You are truly free from your exes!</p>
+            <button id="playAgainButton">Play Again</button>
+            <button id="mainMenuCompletedButton">Main Menu</button>
+        </div>
+    </div>
+
+    <script>
+        // Game variables
+        const gameArea = document.getElementById('gameArea');
+        const player = document.getElementById('player');
+        const levelDisplay = document.getElementById('level');
+        const livesDisplay = document.getElementById('lives');
+        const scoreDisplay = document.getElementById('score');
+        const killsDisplay = document.getElementById('kills');
+        const aiVoice = document.getElementById('aiVoice');
+        const killPopup = document.getElementById('killPopup');
+        const killTitle = document.getElementById('killTitle');
+        const killMessage = document.getElementById('killMessage');
+        const killCount = document.getElementById('killCount');
+        const startScreen = document.getElementById('startScreen');
+        const levelComplete = document.getElementById('levelComplete');
+        const gameOver = document.getElementById('gameOver');
+        const gameCompleted = document.getElementById('gameCompleted');
+        const startButton = document.getElementById('startButton');
+        const continueButton = document.getElementById('continueButton');
+        const resetButton = document.getElementById('resetButton');
+        const nextLevelButton = document.getElementById('nextLevelButton');
+        const restartButton = document.getElementById('restartButton');
+        const mainMenuButton = document.getElementById('mainMenuButton');
+        const playAgainButton = document.getElementById('playAgainButton');
+        const mainMenuCompletedButton = document.getElementById('mainMenuCompletedButton');
+        const savedGameInfo = document.getElementById('savedGameInfo');
+        const savedLevel = document.getElementById('savedLevel');
+        const savedLives = document.getElementById('savedLives');
+        const savedScore = document.getElementById('savedScore');
+        const savedKills = document.getElementById('savedKills');
+        
+        let level = 1;
+        let lives = 3;
+        let score = 0;
+        let kills = 0;
+        let gameRunning = false;
+        let playerPosition = { x: 50, y: 50 };
+        let enemies = [];
+        let bullets = [];
+        let enemyBullets = [];
+        let walls = [];
+        let keys = {};
+        
+        // Enemy emojis for different levels
+        const exEmojis = [
+            // Levels 1-10
+            ['😠', '😡', '👿'],
+            // Levels 11-20
+            ['😠', '😡', '👿', '😤', '💢', '🤬'],
+            // Levels 21-30
+            ['😠', '😡', '👿', '😤', '💢', '🤬', '😈', '👹'],
+            // Levels 31-40
+            ['😠', '😡', '👿', '😤', '💢', '🤬', '😈', '👹', '👺', '💀', '☠️'],
+            // Levels 41-50
+            ['😠', '😡', '👿', '😤', '💢', '🤬', '😈', '👹', '👺', '💀', '☠️', '🦹', '🦹‍♂️', '🦹‍♀️', '🤡'],
+            // Levels 51-60
+            ['😠', '😡', '👿', '😤', '💢', '🤬', '😈', '👹', '👺', '💀', '☠️', '🦹', '🦹‍♂️', '🦹‍♀️', '🤡', '👻', '👾', '🤖', '🎃', '🐉'],
+            // Levels 61-70
+            ['😠', '😡', '👿', '😤', '💢', '🤬', '😈', '👹', '👺', '💀', '☠️', '🦹', '🦹‍♂️', '🦹‍♀️', '🤡', '👻', '👾', '🤖', '🎃', '🐉', '🐲', '🦕', '🦖', '🐍', '🦎'],
+            // Levels 71-80
+            ['😠', '😡', '👿', '😤', '💢', '🤬', '😈', '👹', '👺', '💀', '☠️', '🦹', '🦹‍♂️', '🦹‍♀️', '🤡', '👻', '👾', '🤖', '🎃', '🐉', '🐲', '🦕', '🦖', '🐍', '🦎', '🐢', '🦑', '🐙', '🦐', '🦞'],
+            // Levels 81-90
+            ['😠', '😡', '👿', '😤', '💢', '🤬', '😈', '👹', '👺', '💀', '☠️', '🦹', '🦹‍♂️', '🦹‍♀️', '🤡', '👻', '👾', '🤖', '🎃', '🐉', '🐲', '🦕', '🦖', '🐍', '🦎', '🐢', '🦑', '🐙', '🦐', '🦞', '🦀', '🐡', '🐠', '🐟', '🐬'],
+            // Levels 91-100
+            ['😠', '😡', '👿', '😤', '💢', '🤬', '😈', '👹', '👺', '💀', '☠️', '🦹', '🦹‍♂️', '🦹‍♀️', '🤡', '👻', '👾', '🤖', '🎃', '🐉', '🐲', '🦕', '🦖', '🐍', '🦎', '🐢', '🦑', '🐙', '🦐', '🦞', '🦀', '🐡', '🐠', '🐟', '🐬', '🐳', '🐋', '🦈', '🐊', '🐅', '🐆', '🦓', '🦍', '🦧', '🦣', '🐘', '🦛', '🦏', '🐪', '🐫', '🦒', '🦘', '🦬', '🐃', '🐂', '🐄', '🐎', '🐖', '🐏', '🐑', '🦙', '🐐', '🦌', '🐕', '🐩', '🦮', '🐈', '🐓', '🦃', '🦚', '🦜', '🦢', '🦩', '🕊️', '🐇', '🦝', '🦨', '🦡', '🦫', '🦦', '🦥', '🐁', '🐀', '🐿️', '🦔']
+        ];
+        
+        const exWithThirdPartyEmojis = [
+            // Levels 1-10
+            ['👫', '👩‍❤️‍👨', '👨‍❤️‍👨'],
+            // Levels 11-20
+            ['👫', '👩‍❤️‍👨', '👨‍❤️‍👨', '👩‍❤️‍👩', '💑', '👩‍❤️‍💋‍👨'],
+            // Levels 21-30
+            ['👫', '👩‍❤️‍👨', '👨‍❤️‍👨', '👩‍❤️‍👩', '💑', '👩‍❤️‍💋‍👨', '👨‍❤️‍💋‍👨', '👩‍❤️‍💋‍👩', '👨‍👩‍👧'],
+            // Levels 31-40
+            ['👫', '👩‍❤️‍👨', '👨‍❤️‍👨', '👩‍❤️‍👩', '💑', '👩‍❤️‍💋‍👨', '👨‍❤️‍💋‍👨', '👩‍❤️‍💋‍👩', '👨‍👩‍👧', '👨‍👩‍👧‍👦', '👨‍👩‍👦‍👦'],
+            // Levels 41-50
+            ['👫', '👩‍❤️‍👨', '👨‍❤️‍👨', '👩‍❤️‍👩', '💑', '👩‍❤️‍💋‍👨', '👨‍❤️‍💋‍👨', '👩‍❤️‍💋‍👩', '👨‍👩‍👧', '👨‍👩‍👧‍👦', '👨‍👩‍👦‍👦', '👨‍👩‍👧‍👧', '👩‍👩‍👦', '👩‍👩‍👧'],
+            // Levels 51-60
+            ['👫', '👩‍❤️‍👨', '👨‍❤️‍👨', '👩‍❤️‍👩', '💑', '👩‍❤️‍💋‍👨', '👨‍❤️‍💋‍👨', '👩‍❤️‍💋‍👩', '👨‍👩‍👧', '👨‍👩‍👧‍👦', '👨‍👩‍👦‍👦', '👨‍👩‍👧‍👧', '👩‍👩‍👦', '👩‍👩‍👧', '👩‍👩‍👧‍👦', '👩‍👩‍👦‍👦', '👩‍👩‍👧‍👧'],
+            // Levels 61-70
+            ['👫', '👩‍❤️‍👨', '👨‍❤️‍👨', '👩‍❤️‍👩', '💑', '👩‍❤️‍💋‍👨', '👨‍❤️‍💋‍👨', '👩‍❤️‍💋‍👩', '👨‍👩‍👧', '👨‍👩‍👧‍👦', '👨‍👩‍👦‍👦', '👨‍👩‍👧‍👧', '👩‍👩‍👦', '👩‍👩‍👧', '👩‍👩‍👧‍👦', '👩‍👩‍👦‍👦', '👩‍👩‍👧‍👧', '👨‍👨‍👦', '👨‍👨‍👧', '👨‍👨‍👧‍👦', '👨‍👨‍👦‍👦'],
+            // Levels 71-80
+            ['👫', '👩‍❤️‍👨', '👨‍❤️‍👨', '👩‍❤️‍👩', '💑', '👩‍❤️‍💋‍👨', '👨‍❤️‍💋‍👨', '👩‍❤️‍💋‍👩', '👨‍👩‍👧', '👨‍👩‍👧‍👦', '👨‍👩‍👦‍👦', '👨‍👩‍👧‍👧', '👩‍👩‍👦', '👩‍👩‍👧', '👩‍👩‍👧‍👦', '👩‍👩‍👦‍👦', '👩‍👩‍👧‍👧', '👨‍👨‍👦', '👨‍👨‍👧', '👨‍👨‍👧‍👦', '👨‍👨‍👦‍👦', '👨‍👨‍👧‍👧', '👨‍👦', '👨‍👦‍👦', '👨‍👧', '👨‍👧‍👧', '👩‍👦', '👩‍👦‍👦', '👩‍👧', '👩‍👧‍👧'],
+            // Levels 81-90
+            ['👫', '👩‍❤️‍👨', '👨‍❤️‍👨', '👩‍❤️‍👩', '💑', '👩‍❤️‍💋‍👨', '👨‍❤️‍💋‍👨', '👩‍❤️‍💋‍👩', '👨‍👩‍👧', '👨‍👩‍👧‍👦', '👨‍👩‍👦‍👦', '👨‍👩‍👧‍👧', '👩‍👩‍👦', '👩‍👩‍👧', '👩‍👩‍👧‍👦', '👩‍👩‍👦‍👦', '👩‍👩‍👧‍👧', '👨‍👨‍👦', '👨‍👨‍👧', '👨‍👨‍👧‍👦', '👨‍👨‍👦‍👦', '👨‍👨‍👧‍👧', '👨‍👦', '👨‍👦‍👦', '👨‍👧', '👨‍👧‍👧', '👩‍👦', '👩‍👦‍👦', '👩‍👧', '👩‍👧‍👧', '👨‍👩‍👦', '👨‍👩‍👧', '👨‍👩‍👧‍👦', '👨‍👩‍👦‍👦', '👨‍👩‍👧‍👧', '👩‍👩‍👦', '👩‍👩‍👧', '👩‍👩‍👧‍👦', '👩‍👩‍👦‍👦', '👩‍👩‍👧‍👧'],
+            // Levels 91-100
+            ['👫', '👩‍❤️‍👨', '👨‍❤️‍👨', '👩‍❤️‍👩', '💑', '👩‍❤️‍💋‍👨', '👨‍❤️‍💋‍👨', '👩‍❤️‍💋‍👩', '👨‍👩‍👧', '👨‍👩‍👧‍👦', '👨‍👩‍👦‍👦', '👨‍👩‍👧‍👧', '👩‍👩‍👦', '👩‍👩‍👧', '👩‍👩‍👧‍👦', '👩‍👩‍👦‍👦', '👩‍👩‍👧‍👧', '👨‍👨‍👦', '👨‍👨‍👧', '👨‍👨‍👧‍👦', '👨‍👨‍👦‍👦', '👨‍👨‍👧‍👧', '👨‍👦', '👨‍👦‍👦', '👨‍👧', '👨‍👧‍👧', '👩‍👦', '👩‍👦‍👦', '👩‍👧', '👩‍👧‍👧', '👨‍👩‍👦', '👨‍👩‍👧', '👨‍👩‍👧‍👦', '👨‍👩‍👦‍👦', '👨‍👩‍👧‍👧', '👩‍👩‍👦', '👩‍👩‍👧', '👩‍👩‍👧‍👦', '👩‍👩‍👦‍👦', '👩‍👩‍👧‍👧', '👨‍👨‍👦', '👨‍👨‍👧', '👨‍👨‍👧‍👦', '👨‍👨‍👦‍👦', '👨‍👨‍👧‍👧', '👨‍👦', '👨‍👦‍👦', '👨‍👧', '👨‍👧‍👧', '👩‍👦', '👩‍👦‍👦', '👩‍👧', '👩‍👧‍👧', '🐶', '🐱', '🐭', '🐹', '🐰', '🦊', '🐻', '🐼', '🐨', '🐯', '🦁', '🐮', '🐷', '🐸', '🐵', '🐔', '🐧', '🐦', '🐤', '🐣', '🐥', '🦆', '🦅', '🦉', '🦇', '🐺', '🐗', '🐴', '🦄', '🐝', '🐛', '🦋', '🐌', '🐞', '🐜', '🦟', '🦗', '🕷️', '🦂', '🐢', '🐍', '🦎', '🦖', '🦕', '🐙', '🦑', '🦐', '🦞', '🦀', '🐡', '🐠', '🐟', '🐬', '🐳', '🐋', '🦈', '🐊', '🐅', '🐆', '🦓', '🦍', '🦧', '🦣', '🐘', '🦛', '🦏', '🐪', '🐫', '🦒', '🦘', '🦬', '🐃', '🐂', '🐄', '🐎', '🐖', '🐏', '🐑', '🦙', '🐐', '🦌', '🐕', '🐩', '🦮', '🐈', '🐓', '🦃', '🦚', '🦜', '🦢', '🦩', '🕊️', '🐇', '🦝', '🦨', '🦡', '🦫', '🦦', '🦥', '🐁', '🐀', '🐿️', '🦔']
+        ];
+        
+        const singleExEmojis = [
+            // Levels 1-10
+            ['😊', '😇', '🥰'],
+            // Levels 11-20
+            ['😊', '😇', '🥰', '😍', '🤩', '😘'],
+            // Levels 21-30
+            ['😊', '😇', '🥰', '😍', '🤩', '😘', '😗', '😙', '😚'],
+            // Levels 31-40
+            ['😊', '😇', '🥰', '😍', '🤩', '😘', '😗', '😙', '😚', '😋', '😛', '😝'],
+            // Levels 41-50
+            ['😊', '😇', '🥰', '😍', '🤩', '😘', '😗', '😙', '😚', '😋', '😛', '😝', '😜', '🤪', '🤨', '🧐', '🤓', '😎'],
+            // Levels 51-60
+            ['😊', '😇', '🥰', '😍', '🤩', '😘', '😗', '😙', '😚', '😋', '😛', '😝', '😜', '🤪', '🤨', '🧐', '🤓', '😎', '🤩', '🥳', '😏', '😒', '😞', '😔'],
+            // Levels 61-70
+            ['😊', '😇', '🥰', '😍', '🤩', '😘', '😗', '😙', '😚', '😋', '😛', '😝', '😜', '🤪', '🤨', '🧐', '🤓', '😎', '🤩', '🥳', '😏', '😒', '😞', '😔', '😟', '😕', '🙁', '☹️', '😣', '😖'],
+            // Levels 71-80
+            ['😊', '😇', '🥰', '😍', '🤩', '😘', '😗', '😙', '😚', '😋', '😛', '😝', '😜', '🤪', '🤨', '🧐', '🤓', '😎', '🤩', '🥳', '😏', '😒', '😞', '😔', '😟', '😕', '🙁', '☹️', '😣', '😖', '😫', '😩', '🥺', '😢', '😭', '😤'],
+            // Levels 81-90
+            ['😊', '😇', '🥰', '😍', '🤩', '😘', '😗', '😙', '😚', '😋', '😛', '😝', '😜', '🤪', '🤨', '🧐', '🤓', '😎', '🤩', '🥳', '😏', '😒', '😞', '😔', '😟', '😕', '🙁', '☹️', '😣', '😖', '😫', '😩', '🥺', '😢', '😭', '😤', '😠', '😡', '🤬', '🤯', '😳', '🥵', '🥶', '😱', '😨', '😰', '😥', '😓', '🤗', '🤔'],
+            // Levels 91-100
+            ['😊', '😇', '🥰', '😍', '🤩', '😘', '😗', '😙', '😚', '😋', '😛', '😝', '😜', '🤪', '🤨', '🧐', '🤓', '😎', '🤩', '🥳', '😏', '😒', '😞', '😔', '😟', '😕', '🙁', '☹️', '😣', '😖', '😫', '😩', '🥺', '😢', '😭', '😤', '😠', '😡', '🤬', '🤯', '😳', '🥵', '🥶', '😱', '😨', '😰', '😥', '😓', '🤗', '🤔', '🤭', '🤫', '🤥', '😶', '😐', '😑', '😬', '🙄', '😯', '😦', '😧', '😮', '😲', '🥱', '😴', '🤤', '😪', '😵', '🤐', '🥴', '🤢', '🤮', '🤧', '😷', '🤒', '🤕', '🤑', '🤠', '😈', '👿', '👹', '👺', '🤡', '💩', '👻', '💀', '☠️', '👽', '👾', '🤖', '🎃', '😺', '😸', '😹', '😻', '😼', '😽', '🙀', '😿', '😾', '🐶', '🐱', '🐭', '🐹', '🐰', '🦊', '🐻', '🐼', '🐨', '🐯', '🦁', '🐮', '🐷', '🐸', '🐵', '🐔', '🐧', '🐦', '🐤', '🐣', '🐥', '🦆', '🦅', '🦉', '🦇', '🐺', '🐗', '🐴', '🦄', '🐝', '🐛', '🦋', '🐌', '🐞', '🐜', '🦟', '🦗', '🕷️', '🦂', '🐢', '🐍', '🦎', '🦖', '🦕', '🐙', '🦑', '🦐', '🦞', '🦀', '🐡', '🐠', '🐟', '🐬', '🐳', '🐋', '🦈', '🐊', '🐅', '🐆', '🦓', '🦍', '🦧', '🦣', '🐘', '🦛', '🦏', '🐪', '🐫', '🦒', '🦘', '🦬', '🐃', '🐂', '🐄', '🐎', '🐖', '🐏', '🐑', '🦙', '🐐', '🦌', '🐕', '🐩', '🦮', '🐈', '🐓', '🦃', '🦚', '🦜', '🦢', '🦩', '🕊️', '🐇', '🦝', '🦨', '🦡', '🦫', '🦦', '🦥', '🐁', '🐀', '🐿️', '🦔']
+        ];
+        
+        // Sound effects
+        const sounds = {
+            shoot: new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAAAA'),
+            hit: new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAAAA'),
+            lifeUp: new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAAAA'),
+            levelComplete: new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAAAA'),
+            gameOver: new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAAAA'),
+            killEx: new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAAAA'),
+            killExWithThirdParty: new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAAAA'),
+            killSingleEx: new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAAAA'),
+            aiVoice: new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAAAA'),
+            enemyShoot: new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAAAA')
+        };
+        
+        // AI voice messages
+        const aiMessages = [
+            "Watch out for your exes!",
+            "Single exes will give you extra lives.",
+            "Don't let them catch you!",
+            "Shoot before they see you!",
+            "Good job! Keep going.",
+            "Be careful around corners.",
+            "Third parties are dangerous!",
+            "You're doing great!",
+            "Stay alert!",
+            "Almost there!",
+            "They're coming for you!",
+            "Aim carefully!",
+            "Don't waste your bullets!",
+            "Stay away from those with third parties!",
+            "Find the single exes!",
+            "You got this!",
+            "Keep moving!",
+            "Don't get trapped!",
+            "Watch your back!",
+            "They're everywhere!",
+            "Focus on your target!",
+            "Avoid their bullets!",
+            "Shoot to kill!",
+            "Stay alive!",
+            "You can do it!",
+            "Don't give up!",
+            "Keep fighting!",
+            "Show them who's boss!",
+            "You're stronger than them!",
+            "Victory is near!",
+            "They don't deserve you!",
+            "You're better off without them!",
+            "Make them regret leaving you!",
+            "Show no mercy!",
+            "This is your showdown!",
+            "You're the champion!",
+            "They can't hurt you anymore!",
+            "Rise above them!",
+            "You're unstoppable!",
+            "Make them pay!",
+            "You're in control now!",
+            "They're nothing to you!",
+            "You're free from them!",
+            "You're the winner!",
+            "You're the hero!",
+            "You're the survivor!",
+            "You're the warrior!",
+            "You're the legend!",
+            "You're the champion!",
+            "You're the master!",
+            "You're the king!",
+            "You're the queen!",
+            "You're the ruler!",
+            "You're the boss!",
+            "You're the leader!",
+            "You're the star!",
+            "You're the champion!",
+            "You're the winner!",
+            "You're the best!",
+            "You're the greatest!",
+            "You're the strongest!",
+            "You're the bravest!",
+            "You're the smartest!",
+            "You're the fastest!",
+            "You're the toughest!",
+            "You're the coolest!",
+            "You're the most powerful!",
+            "You're the most amazing!",
+            "You're the most incredible!",
+            "You're the most fantastic!",
+            "You're the most awesome!",
+            "You're the most wonderful!",
+            "You're the most marvelous!",
+            "You're the most spectacular!",
+            "You're the most outstanding!",
+            "You're the most exceptional!",
+            "You're the most extraordinary!",
+            "You're the most remarkable!",
+            "You're the most impressive!",
+            "You're the most stunning!",
+            "You're the most breathtaking!",
+            "You're the most astonishing!",
+            "You're the most astounding!",
+            "You're the most mind-blowing!",
+            "You're the most jaw-dropping!",
+            "You're the most sensational!",
+            "You're the most phenomenal!",
+            "You're the most miraculous!",
+            "You're the most unbelievable!",
+            "You're the most inconceivable!",
+            "You're the most unimaginable!",
+            "You're the most unthinkable!",
+            "You're the most indescribable!",
+            "You're the most incomparable!",
+            "You're the most unparalleled!",
+            "You're the most unmatched!",
+            "You're the most unrivaled!",
+            "You're the most supreme!",
+            "You're the most ultimate!",
+            "You're the most absolute!",
+            "You're the most perfect!",
+            "You're the most flawless!",
+            "You're the most ideal!",
+            "You're the most excellent!",
+            "You're the most superb!",
+            "You're the most outstanding!",
+            "You're the most distinguished!",
+            "You're the most eminent!",
+            "You're the most preeminent!",
+            "You're the most paramount!",
+            "You're the most predominant!",
+            "You're the most dominant!",
+            "You're the most prevailing!",
+            "You're the most influential!",
+            "You're the most significant!",
+            "You're the most important!",
+            "You're the most vital!",
+            "You're the most essential!",
+            "You're the most crucial!",
+            "You're the most critical!",
+            "You're the most indispensable!",
+            "You're the most necessary!",
+            "You're the most required!",
+            "You're the most needed!",
+            "You're the most wanted!",
+            "You're the most desired!",
+            "You're the most cherished!",
+            "You're the most treasured!",
+            "You're the most valued!",
+            "You're the most prized!",
+            "You're the most precious!",
+            "You're the most beloved!",
+            "You're the most adored!",
+            "You're the most admired!",
+            "You're the most respected!",
+            "You're the most honored!",
+            "You're the most acclaimed!",
+            "You're the most praised!",
+            "You're the most celebrated!",
+            "You're the most renowned!",
+            "You're the most famous!",
+            "You're the most legendary!",
+            "You're the most iconic!",
+            "You're the most classic!",
+            "You're the most timeless!",
+            "You're the most eternal!",
+            "You're the most immortal!",
+            "You're the most undying!",
+            "You're the most everlasting!",
+            "You're the most enduring!",
+            "You're the most permanent!",
+            "You're the most lasting!",
+            "You're the most unending!",
+            "You're the most ceaseless!",
+            "You're the most incessant!",
+            "You're the most constant!",
+            "You're the most continual!",
+            "You're the most perpetual!",
+            "You're the most sustained!",
+            "You're the most persistent!",
+            "You're the most relentless!",
+            "You're the most tenacious!",
+            "You're the most determined!",
+            "You're the most resolute!",
+            "You're the most steadfast!",
+            "You're the most unwavering!",
+            "You're the most firm!",
+            "You're the most committed!",
+            "You're the most dedicated!",
+            "You're the most loyal!",
+            "You're the most faithful!",
+            "You're the most devoted!",
+            "You're the most passionate!",
+            "You're the most enthusiastic!",
+            "You're the most zealous!",
+            "You're the most fervent!",
+            "You're the most ardent!",
+            "You're the most intense!",
+            "You're the most vigorous!",
+            "You're the most energetic!",
+            "You're the most lively!",
+            "You're the most spirited!",
+            "You're the most dynamic!",
+            "You're the most active!",
+            "You're the most vibrant!",
+            "You're the most vital!",
+            "You're the most animated!",
+            "You're the most buoyant!",
+            "You're the most cheerful!",
+            "You're the most joyful!",
+            "You're the most happy!",
+            "You're the most delighted!",
+            "You're the most pleased!",
+            "You're the most content!",
+            "You're the most satisfied!",
+            "You're the most gratified!",
+            "You're the most fulfilled!",
+            "You're the most thrilled!",
+            "You're the most excited!",
+            "You're the most ecstatic!",
+            "You're the most elated!",
+            "You're the most overjoyed!",
+            "You're the most jubilant!",
+            "You're the most merry!",
+            "You're the most gleeful!",
+            "You're the most jovial!",
+            "You're the most blissful!",
+            "You're the most blessed!",
+            "You're the most fortunate!",
+            "You're the most lucky!",
+            "You're the most auspicious!",
+            "You're the most propitious!",
+            "You're the most advantageous!",
+            "You're the most beneficial!",
+            "You're the most helpful!",
+            "You're the most useful!",
+            "You're the most valuable!",
+            "You're the most precious!",
+            "You're the most treasured!",
+            "You're the most cherished!",
+            "You're the most loved!",
+            "You're the most adored!",
+            "You're the most admired!",
+            "You're the most respected!",
+            "You're the most honored!",
+            "You're the most acclaimed!",
+            "You're the most praised!",
+            "You're the most celebrated!",
+            "You're the most renowned!",
+            "You're the most famous!",
+            "You're the most legendary!",
+            "You're the most iconic!",
+            "You're the most classic!",
+            "You're the most timeless!",
+            "You're the most eternal!",
+            "You're the most immortal!",
+            "You're the most undying!",
+            "You're the most everlasting!",
+            "You're the most enduring!",
+            "You're the most permanent!",
+            "You're the most lasting!",
+            "You're the most unending!",
+            "You're the most ceaseless!",
+            "You're the most incessant!",
+            "You're the most constant!",
+            "You're the most continual!",
+            "You're the most perpetual!",
+            "You're the most sustained!",
+            "You're the most persistent!",
+            "You're the most relentless!",
+            "You're the most tenacious!",
+            "You're the most determined!",
+            "You're the most resolute!",
+            "You're the most steadfast!",
+            "You're the most unwavering!",
+            "You're the most firm!",
+            "You're the most committed!",
+            "You're the most dedicated!",
+            "You're the most loyal!",
+            "You're the most faithful!",
+            "You're the most devoted!",
+            "You're the most passionate!",
+            "You're the most enthusiastic!",
+            "You're the most zealous!",
+            "You're the most fervent!",
+            "You're the most ardent!",
+            "You're the most intense!",
+            "You're the most vigorous!",
+            "You're the most energetic!",
+            "You're the most lively!",
+            "You're the most spirited!",
+            "You're the most dynamic!",
+            "You're the most active!",
+            "You're the most vibrant!",
+            "You're the most vital!",
+            "You're the most animated!",
+            "You're the most buoyant!",
+            "You're the most cheerful!",
+            "You're the most joyful!",
+            "You're the most happy!",
+            "You're the most delighted!",
+            "You're the most pleased!",
+            "You're the most content!",
+            "You're the most satisfied!",
+            "You're the most gratified!",
+            "You're the most fulfilled!",
+            "You're the most thrilled!",
+            "You're the most excited!",
+            "You're the most ecstatic!",
+            "You're the most elated!",
+            "You're the most overjoyed!",
+            "You're the most jubilant!",
+            "You're the most merry!",
+            "You're the most gleeful!",
+            "You're the most jovial!",
+            "You're the most blissful!",
+            "You're the most blessed!",
+            "You're the most fortunate!",
+            "You're the most lucky!",
+            "You're the most victorious!"
+        ];
+        
+        // Kill messages
+        const killMessages = {
+            ex: [
+                "You killed an ex! They never loved you anyway!",
+                "Ex eliminated! Good riddance!",
+                "Another ex down! You're better off without them!",
+                "Ex terminated! They don't deserve you!",
+                "Ex destroyed! They were never good enough for you!",
+                "Ex defeated! You're free from their toxicity!",
+                "Ex vanquished! They never appreciated you!",
+                "Ex annihilated! You deserve better!",
+                "Ex eradicated! They were holding you back!",
+                "Ex exterminated! You're finally free!"
+            ],
+            exWithThirdParty: [
+                "You broke up an ex with third party! The ex is now single!",
+                "Third party relationship destroyed! The ex is alone now!",
+                "You ended their toxic relationship! The ex is free!",
+                "You saved the ex from that third party! They're single now!",
+                "You broke them up! The ex is all alone now!",
+                "Third party eliminated! The ex is single again!",
+                "You destroyed their relationship! The ex is free!",
+                "You ended their affair! The ex is single now!",
+                "You broke them apart! The ex is alone again!",
+                "You saved the ex from that toxic relationship!"
+            ],
+            singleEx: [
+                "You killed a single ex! +1 life!",
+                "Single ex eliminated! You gained a life!",
+                "You destroyed a single ex! Extra life for you!",
+                "Single ex terminated! Life increased!",
+                "You defeated a single ex! Life bonus!",
+                "Single ex vanquished! Extra life acquired!",
+                "You annihilated a single ex! Life restored!",
+                "Single ex eradicated! Life bonus!",
+                "You exterminated a single ex! Life increased!",
+                "Single ex destroyed! You gained a life!"
+            ]
+        };
+        
+        // Level configurations
+        const levels = [];
+        
+        // Generate levels 1-100
+        for (let i = 1; i <= 100; i++) {
+            const levelConfig = {
+                walls: [],
+                enemies: []
+            };
+            
+            // Generate walls based on level
+            if (i <= 10) {
+                // Easy levels
+                const wallCount = 2 + Math.floor(i / 2);
+                for (let j = 0; j < wallCount; j++) {
+                    const x = 100 + Math.random() * 600;
+                    const y = Math.random() * 400;
+                    const width = 20;
+                    const height = 100 + Math.random() * 200;
+                    levelConfig.walls.push({ x, y, width, height });
+                }
+            } else if (i <= 30) {
+                // Medium levels
+                const wallCount = 5 + Math.floor(i / 3);
+                for (let j = 0; j < wallCount; j++) {
+                    const x = 100 + Math.random() * 600;
+                    const y = Math.random() * 400;
+                    const width = 20;
+                    const height = 100 + Math.random() * 200;
+                    levelConfig.walls.push({ x, y, width, height });
+                }
+            } else if (i <= 60) {
+                // Hard levels
+                const wallCount = 10 + Math.floor(i / 4);
+                for (let j = 0; j < wallCount; j++) {
+                    const x = 100 + Math.random() * 600;
+                    const y = Math.random() * 400;
+                    const width = 20;
+                    const height = 100 + Math.random() * 200;
+                    levelConfig.walls.push({ x, y, width, height });
+                }
+            } else {
+                // Very hard levels
+                const wallCount = 15 + Math.floor(i / 5);
+                for (let j = 0; j < wallCount; j++) {
+                    const x = 100 + Math.random() * 600;
+                    const y = Math.random() * 400;
+                    const width = 20;
+                    const height = 100 + Math.random() * 200;
+                    levelConfig.walls.push({ x, y, width, height });
+                }
+            }
+            
+            // Generate enemies based on level
+            if (i <= 10) {
+                // Easy levels
+                const enemyCount = 2 + i;
+                for (let j = 0; j < enemyCount; j++) {
+                    const x = 100 + Math.random() * 600;
+                    const y = 100 + Math.random() * 300;
+                    const type = Math.random() < 0.6 ? 'ex' : (Math.random() < 0.5 ? 'ex-with-third-party' : 'single-ex');
+                    levelConfig.enemies.push({ x, y, type });
+                }
+            } else if (i <= 30) {
+                // Medium levels
+                const enemyCount = 5 + i;
+                for (let j = 0; j < enemyCount; j++) {
+                    const x = 100 + Math.random() * 600;
+                    const y = 100 + Math.random() * 300;
+                    const type = Math.random() < 0.7 ? 'ex' : (Math.random() < 0.4 ? 'ex-with-third-party' : 'single-ex');
+                    levelConfig.enemies.push({ x, y, type });
+                }
+            } else if (i <= 60) {
+                // Hard levels
+                const enemyCount = 10 + i;
+                for (let j = 0; j < enemyCount; j++) {
+                    const x = 100 + Math.random() * 600;
+                    const y = 100 + Math.random() * 300;
+                    const type = Math.random() < 0.8 ? 'ex' : (Math.random() < 0.3 ? 'ex-with-third-party' : 'single-ex');
+                    levelConfig.enemies.push({ x, y, type });
+                }
+            } else {
+                // Very hard levels
+                const enemyCount = 15 + i;
+                for (let j = 0; j < enemyCount; j++) {
+                    const x = 100 + Math.random() * 600;
+                    const y = 100 + Math.random() * 300;
+                    const type = Math.random() < 0.9 ? 'ex' : (Math.random() < 0.2 ? 'ex-with-third-party' : 'single-ex');
+                    levelConfig.enemies.push({ x, y, type });
+                }
+            }
+            
+            levels.push(levelConfig);
+        }
+        
+        // Save game state to localStorage
+        function saveGameState() {
+            const gameState = {
+                level: level,
+                lives: lives,
+                score: score,
+                kills: kills,
+                gameCompleted: false
+            };
+            localStorage.setItem('dungeonsOfThirdPartiesGameState', JSON.stringify(gameState));
+        }
+        
+        // Load game state from localStorage
+        function loadGameState() {
+            const savedState = localStorage.getItem('dungeonsOfThirdPartiesGameState');
+            if (savedState) {
+                const gameState = JSON.parse(savedState);
+                level = gameState.level;
+                lives = gameState.lives;
+                score = gameState.score;
+                kills = gameState.kills;
+                
+                // Update UI
+                levelDisplay.textContent = level;
+                livesDisplay.textContent = lives;
+                scoreDisplay.textContent = score;
+                killsDisplay.textContent = kills;
+                
+                // Show saved game info
+                savedLevel.textContent = level;
+                savedLives.textContent = lives;
+                savedScore.textContent = score;
+                savedKills.textContent = kills;
+                savedGameInfo.style.display = 'block';
+                continueButton.style.display = 'inline-block';
+                
+                return true;
+            }
+            return false;
+        }
+        
+        // Reset game state
+        function resetGameState() {
+            localStorage.removeItem('dungeonsOfThirdPartiesGameState');
+            level = 1;
+            lives = 3;
+            score = 0;
+            kills = 0;
+            
+            // Update UI
+            levelDisplay.textContent = level;
+            livesDisplay.textContent = lives;
+            scoreDisplay.textContent = score;
+            killsDisplay.textContent = kills;
+            
+            // Hide saved game info
+            savedGameInfo.style.display = 'none';
+            continueButton.style.display = 'none';
+        }
+        
+        // Show kill popup
+        function showKillPopup(title, message) {
+            killTitle.textContent = title;
+            killMessage.textContent = message;
+            killCount.textContent = kills;
+            killPopup.style.display = 'block';
+            
+            // Hide after 2 seconds
+            setTimeout(() => {
+                killPopup.style.display = 'none';
+            }, 2000);
+        }
+        
+        // Initialize game
+        function initGame() {
+            playerPosition = { x: 50, y: 50 };
+            enemies = [];
+            bullets = [];
+            enemyBullets = [];
+            walls = [];
+            
+            // Create player
+            player.style.left = playerPosition.x + 'px';
+            player.style.top = playerPosition.y + 'px';
+            
+            // Create level layout
+            createLevel(level);
+            
+            // Update UI
+            levelDisplay.textContent = level;
+            livesDisplay.textContent = lives;
+            scoreDisplay.textContent = score;
+            killsDisplay.textContent = kills;
+            
+            // Show AI message
+            showAiMessage("Level " + level + " started. " + aiMessages[Math.floor(Math.random() * aiMessages.length)]);
+            
+            // Start game loop
+            gameRunning = true;
+            gameLoop();
+        }
+        
+        // Create level layout
+        function createLevel(levelNum) {
+            // Clear existing walls and enemies
+            document.querySelectorAll('.wall, .enemy, .bullet, .enemy-bullet').forEach(el => el.remove());
+            
+            // Get level configuration
+            const levelConfig = levels[levelNum - 1];
+            
+            // Create walls
+            for (const wall of levelConfig.walls) {
+                createWall(wall.x, wall.y, wall.width, wall.height);
+            }
+            
+            // Create enemies
+            for (const enemy of levelConfig.enemies) {
+                createEnemy(enemy.x, enemy.y, enemy.type);
+            }
+        }
+        
+        // Create a wall
+        function createWall(x, y, width, height) {
+            const wall = document.createElement('div');
+            wall.className = 'wall';
+            wall.style.left = x + 'px';
+            wall.style.top = y + 'px';
+            wall.style.width = width + 'px';
+            wall.style.height = height + 'px';
+            gameArea.appendChild(wall);
+            walls.push({ element: wall, x, y, width, height });
+        }
+        
+        // Create an enemy
+        function createEnemy(x, y, type) {
+            const enemy = document.createElement('div');
+            enemy.className = 'enemy ' + type;
+            enemy.style.left = x + 'px';
+            enemy.style.top = y + 'px';
+            
+            // Get emoji based on level and type
+            let emojiArray;
+            let emojiIndex = Math.floor((level - 1) / 10);
+            if (emojiIndex >= 10) emojiIndex = 9; // Cap at the last array
+            
+            if (type === 'ex') {
+                emojiArray = exEmojis[emojiIndex];
+            } else if (type === 'ex-with-third-party') {
+                emojiArray = exWithThirdPartyEmojis[emojiIndex];
+            } else if (type === 'single-ex') {
+                emojiArray = singleExEmojis[emojiIndex];
+            }
+            
+            // Add random emoji from the array
+            enemy.textContent = emojiArray[Math.floor(Math.random() * emojiArray.length)];
+            
+            gameArea.appendChild(enemy);
+            enemies.push({ 
+                element: enemy, 
+                x, 
+                y, 
+                type,
+                direction: Math.random() * Math.PI * 2,
+                speed: 1 + Math.random() * 0.5 + (level / 50), // Increase speed with level
+                lastShot: 0,
+                shootInterval: 2000 - (level * 15) // Decrease shoot interval with level
+            });
+        }
+        
+        // Create a bullet
+        function createBullet(x, y, direction) {
+            const bullet = document.createElement('div');
+            bullet.className = 'bullet';
+            bullet.style.left = x + 'px';
+            bullet.style.top = y + 'px';
+            gameArea.appendChild(bullet);
+            
+            // Play shoot sound
+            playSound('shoot');
+            
+            bullets.push({
+                element: bullet,
+                x,
+                y,
+                direction,
+                speed: 5
+            });
+        }
+        
+        // Create an enemy bullet
+        function createEnemyBullet(x, y, direction) {
+            const bullet = document.createElement('div');
+            bullet.className = 'enemy-bullet';
+            bullet.style.left = x + 'px';
+            bullet.style.top = y + 'px';
+            gameArea.appendChild(bullet);
+            
+            // Play enemy shoot sound
+            playSound('enemyShoot');
+            
+            enemyBullets.push({
+                element: bullet,
+                x,
+                y,
+                direction,
+                speed: 3 + (level / 25) // Increase speed with level
+            });
+        }
+        
+        // Play sound effect
+        function playSound(soundName) {
+            // In a real implementation, you would load actual sound files
+            // For this example, we'll just use the placeholder sounds
+            try {
+                sounds[soundName].currentTime = 0;
+                sounds[soundName].play().catch(e => console.log("Sound play error:", e));
+            } catch (e) {
+                console.log("Sound error:", e);
+            }
+        }
+        
+        // Show AI message
+        function showAiMessage(message) {
+            aiVoice.textContent = "AI: " + message;
+            aiVoice.style.display = 'block';
+            
+            // Play AI voice sound
+            playSound('aiVoice');
+            
+            setTimeout(() => {
+                aiVoice.style.display = 'none';
+            }, 3000);
+        }
+        
+        // Check collision between two rectangles
+        function checkCollision(rect1, rect2) {
+            return rect1.x < rect2.x + rect2.width &&
+                   rect1.x + rect1.width > rect2.x &&
+                   rect1.y < rect2.y + rect2.height &&
+                   rect1.y + rect1.height > rect2.y;
+        }
+        
+        // Check if position is valid (not inside a wall)
+        function isValidPosition(x, y, width, height) {
+            const rect = { x, y, width, height };
+            
+            // Check boundaries
+            if (x < 0 || y < 0 || x + width > gameArea.clientWidth || y + height > gameArea.clientHeight) {
+                return false;
+            }
+            
+            // Check walls
+            for (const wall of walls) {
+                if (checkCollision(rect, wall)) {
+                    return false;
+                }
+            }
+            
+            return true;
+        }
+        
+        // Move player
+        function movePlayer() {
+            let newX = playerPosition.x;
+            let newY = playerPosition.y;
+            const speed = 3;
+            
+            if (keys['ArrowUp']) newY -= speed;
+            if (keys['ArrowDown']) newY += speed;
+            if (keys['ArrowLeft']) newX -= speed;
+            if (keys['ArrowRight']) newX += speed;
+            
+            // Check if new position is valid
+            if (isValidPosition(newX, newY, 30, 30)) {
+                playerPosition.x = newX;
+                playerPosition.y = newY;
+                player.style.left = playerPosition.x + 'px';
+                player.style.top = playerPosition.y + 'px';
+            }
+        }
+        
+        // Move enemies
+        function moveEnemies() {
+            const now = Date.now();
+            
+            for (const enemy of enemies) {
+                // Simple AI: move in current direction, change if hit wall
+                let newX = enemy.x + Math.cos(enemy.direction) * enemy.speed;
+                let newY = enemy.y + Math.sin(enemy.direction) * enemy.speed;
+                
+                if (!isValidPosition(newX, newY, 30, 30)) {
+                    // Change direction
+                    enemy.direction = Math.random() * Math.PI * 2;
+                } else {
+                    enemy.x = newX;
+                    enemy.y = newY;
+                    enemy.element.style.left = enemy.x + 'px';
+                    enemy.element.style.top = enemy.y + 'px';
+                }
+                
+                // Enemy shooting
+                if (enemy.type === 'ex' || enemy.type === 'ex-with-third-party') {
+                    if (now - enemy.lastShot > enemy.shootInterval) {
+                        // Calculate direction to player
+                        const dx = playerPosition.x - enemy.x;
+                        const dy = playerPosition.y - enemy.y;
+                        const direction = Math.atan2(dy, dx);
+                        
+                        // Create bullet
+                        createEnemyBullet(
+                            enemy.x + 15,
+                            enemy.y + 15,
+                            direction
+                        );
+                        
+                        enemy.lastShot = now;
+                    }
+                }
+                
+                // Check collision with player
+                const playerRect = {
+                    x: playerPosition.x,
+                    y: playerPosition.y,
+                    width: 30,
+                    height: 30
+                };
+                
+                const enemyRect = {
+                    x: enemy.x,
+                    y: enemy.y,
+                    width: 30,
+                    height: 30
+                };
+                
+                if (checkCollision(playerRect, enemyRect)) {
+                    // Player hit by enemy
+                    if (enemy.type === 'ex' || enemy.type === 'ex-with-third-party') {
+                        lives--;
+                        livesDisplay.textContent = lives;
+                        playSound('hit');
+                        showAiMessage("Ouch! You've been spotted by your ex!");
+                        
+                        // Reset player position
+                        playerPosition = { x: 50, y: 50 };
+                        player.style.left = playerPosition.x + 'px';
+                        player.style.top = playerPosition.y + 'px';
+                        
+                        // Save game state
+                        saveGameState();
+                        
+                        if (lives <= 0) {
+                            endGame();
+                        }
+                    } else if (enemy.type === 'single-ex') {
+                        // Player gains a life
+                        lives++;
+                        livesDisplay.textContent = lives;
+                        score += 50;
+                        scoreDisplay.textContent = score;
+                        kills++;
+                        killsDisplay.textContent = kills;
+                        playSound('lifeUp');
+                        playSound('killSingleEx');
+                        
+                        const message = killMessages.singleEx[Math.floor(Math.random() * killMessages.singleEx.length)];
+                        showKillPopup("Single Ex Killed!", message);
+                        showAiMessage(message);
+                        
+                        // Save game state
+                        saveGameState();
+                        
+                        // Remove this enemy
+                        const index = enemies.indexOf(enemy);
+                        if (index > -1) {
+                            enemies.splice(index, 1);
+                            enemy.element.remove();
+                        }
+                    }
+                }
+            }
+        }
+        
+        // Move bullets
+        function moveBullets() {
+            for (let i = bullets.length - 1; i >= 0; i--) {
+                const bullet = bullets[i];
+                bullet.x += Math.cos(bullet.direction) * bullet.speed;
+                bullet.y += Math.sin(bullet.direction) * bullet.speed;
+                bullet.element.style.left = bullet.x + 'px';
+                bullet.element.style.top = bullet.y + 'px';
+                
+                // Check if bullet is out of bounds
+                if (bullet.x < 0 || bullet.y < 0 || 
+                    bullet.x > gameArea.clientWidth || 
+                    bullet.y > gameArea.clientHeight) {
+                    bullet.element.remove();
+                    bullets.splice(i, 1);
+                    continue;
+                }
+                
+                // Check collision with walls
+                let hitWall = false;
+                for (const wall of walls) {
+                    if (checkCollision(
+                        { x: bullet.x, y: bullet.y, width: 10, height: 10 },
+                        wall
+                    )) {
+                        hitWall = true;
+                        break;
+                    }
+                }
+                
+                if (hitWall) {
+                    bullet.element.remove();
+                    bullets.splice(i, 1);
+                    continue;
+                }
+                
+                // Check collision with enemies
+                for (let j = enemies.length - 1; j >= 0; j--) {
+                    const enemy = enemies[j];
+                    if (checkCollision(
+                        { x: bullet.x, y: bullet.y, width: 10, height: 10 },
+                        { x: enemy.x, y: enemy.y, width: 30, height: 30 }
+                    )) {
+                        // Hit enemy
+                        if (enemy.type === 'ex') {
+                            score += 100;
+                            scoreDisplay.textContent = score;
+                            kills++;
+                            killsDisplay.textContent = kills;
+                            playSound('hit');
+                            playSound('killEx');
+                            
+                            const message = killMessages.ex[Math.floor(Math.random() * killMessages.ex.length)];
+                            showKillPopup("Ex Killed!", message);
+                            showAiMessage(message);
+                            
+                            // Save game state
+                            saveGameState();
+                        } else if (enemy.type === 'ex-with-third-party') {
+                            score += 150;
+                            scoreDisplay.textContent = score;
+                            kills++;
+                            killsDisplay.textContent = kills;
+                            playSound('hit');
+                            playSound('killExWithThirdParty');
+                            
+                            const message = killMessages.exWithThirdParty[Math.floor(Math.random() * killMessages.exWithThirdParty.length)];
+                            showKillPopup("Third Party Relationship Destroyed!", message);
+                            showAiMessage(message);
+                            
+                            // Save game state
+                            saveGameState();
+                        } else if (enemy.type === 'single-ex') {
+                            // Player gains a life
+                            lives++;
+                            livesDisplay.textContent = lives;
+                            score += 50;
+                            scoreDisplay.textContent = score;
+                            kills++;
+                            killsDisplay.textContent = kills;
+                            playSound('lifeUp');
+                            playSound('killSingleEx');
+                            
+                            const message = killMessages.singleEx[Math.floor(Math.random() * killMessages.singleEx.length)];
+                            showKillPopup("Single Ex Killed!", message);
+                            showAiMessage(message);
+                            
+                            // Save game state
+                            saveGameState();
+                        }
+                        
+                        // Remove bullet and enemy
+                        bullet.element.remove();
+                        bullets.splice(i, 1);
+                        enemy.element.remove();
+                        enemies.splice(j, 1);
+                        break;
+                    }
+                }
+            }
+        }
+        
+        // Move enemy bullets
+        function moveEnemyBullets() {
+            for (let i = enemyBullets.length - 1; i >= 0; i--) {
+                const bullet = enemyBullets[i];
+                bullet.x += Math.cos(bullet.direction) * bullet.speed;
+                bullet.y += Math.sin(bullet.direction) * bullet.speed;
+                bullet.element.style.left = bullet.x + 'px';
+                bullet.element.style.top = bullet.y + 'px';
+                
+                // Check if bullet is out of bounds
+                if (bullet.x < 0 || bullet.y < 0 || 
+                    bullet.x > gameArea.clientWidth || 
+                    bullet.y > gameArea.clientHeight) {
+                    bullet.element.remove();
+                    enemyBullets.splice(i, 1);
+                    continue;
+                }
+                
+                // Check collision with walls
+                let hitWall = false;
+                for (const wall of walls) {
+                    if (checkCollision(
+                        { x: bullet.x, y: bullet.y, width: 10, height: 10 },
+                        wall
+                    )) {
+                        hitWall = true;
+                        break;
+                    }
+                }
+                
+                if (hitWall) {
+                    bullet.element.remove();
+                    enemyBullets.splice(i, 1);
+                    continue;
+                }
+                
+                // Check collision with player
+                if (checkCollision(
+                    { x: bullet.x, y: bullet.y, width: 10, height: 10 },
+                    { x: playerPosition.x, y: playerPosition.y, width: 30, height: 30 }
+                )) {
+                    // Player hit by enemy bullet
+                    lives--;
+                    livesDisplay.textContent = lives;
+                    playSound('hit');
+                    showAiMessage("Ouch! You've been shot by your ex!");
+                    
+                    // Reset player position
+                    playerPosition = { x: 50, y: 50 };
+                    player.style.left = playerPosition.x + 'px';
+                    player.style.top = playerPosition.y + 'px';
+                    
+                    // Save game state
+                    saveGameState();
+                    
+                    // Remove bullet
+                    bullet.element.remove();
+                    enemyBullets.splice(i, 1);
+                    
+                    if (lives <= 0) {
+                        endGame();
+                    }
+                }
+            }
+        }
+        
+        // Check if level is complete
+        function checkLevelComplete() {
+            // Level is complete when all dangerous enemies are eliminated
+            const dangerousEnemies = enemies.filter(e => e.type === 'ex' || e.type === 'ex-with-third-party');
+            
+            if (dangerousEnemies.length === 0) {
+                playSound('levelComplete');
+                gameRunning = false;
+                
+                if (level >= 100) {
+                    // Game completed
+                    gameCompleted.style.display = 'flex';
+                    showAiMessage("Congratulations! You've completed all 100 levels!");
+                    
+                    // Save game state as completed
+                    const gameState = {
+                        level: level,
+                        lives: lives,
+                        score: score,
+                        kills: kills,
+                        gameCompleted: true
+                    };
+                    localStorage.setItem('dungeonsOfThirdPartiesGameState', JSON.stringify(gameState));
+                } else {
+                    // Level complete, show next level button
+                    levelComplete.style.display = 'flex';
+                    showAiMessage("Level complete! Get ready for the next one.");
+                }
+            }
+        }
+        
+        // End game
+        function endGame() {
+            gameRunning = false;
+            playSound('gameOver');
+            gameOver.style.display = 'flex';
+            showAiMessage("Game over! Your exes got you. Try again!");
+        }
+        
+        // Game loop
+        function gameLoop() {
+            if (!gameRunning) return;
+            
+            movePlayer();
+            moveEnemies();
+            moveBullets();
+            moveEnemyBullets();
+            checkLevelComplete();
+            
+            requestAnimationFrame(gameLoop);
+        }
+        
+        // Event listeners
+        document.addEventListener('keydown', (e) => {
+            keys[e.key] = true;
+            
+            // Shoot with spacebar
+            if (e.key === ' ' && gameRunning) {
+                // Calculate direction based on last movement
+                let direction = 0; // Default: right
+                
+                if (keys['ArrowUp']) direction = -Math.PI / 2;
+                if (keys['ArrowDown']) direction = Math.PI / 2;
+                if (keys['ArrowLeft']) direction = Math.PI;
+                if (keys['ArrowRight']) direction = 0;
+                
+                // Create bullet at player position
+                createBullet(
+                    playerPosition.x + 15,
+                    playerPosition.y + 15,
+                    direction
+                );
+                
+                e.preventDefault();
+            }
+        });
+        
+        document.addEventListener('keyup', (e) => {
+            keys[e.key] = false;
+        });
+        
+        startButton.addEventListener('click', () => {
+            resetGameState();
+            startScreen.style.display = 'none';
+            initGame();
+        });
+        
+        continueButton.addEventListener('click', () => {
+            startScreen.style.display = 'none';
+            initGame();
+        });
+        
+        resetButton.addEventListener('click', () => {
+            resetGameState();
+        });
+        
+        nextLevelButton.addEventListener('click', () => {
+            level++;
+            levelComplete.style.display = 'none';
+            saveGameState();
+            initGame();
+        });
+        
+        restartButton.addEventListener('click', () => {
+            resetGameState();
+            gameOver.style.display = 'none';
+            initGame();
+        });
+        
+        mainMenuButton.addEventListener('click', () => {
+            gameOver.style.display = 'none';
+            startScreen.style.display = 'flex';
+            loadGameState();
+        });
+        
+        playAgainButton.addEventListener('click', () => {
+            resetGameState();
+            gameCompleted.style.display = 'none';
+            initGame();
+        });
+        
+        mainMenuCompletedButton.addEventListener('click', () => {
+            gameCompleted.style.display = 'none';
+            startScreen.style.display = 'flex';
+            loadGameState();
+        });
+        
+        // Load saved game state on page load
+        window.addEventListener('load', () => {
+            loadGameState();
+        });
+    </script>
+</body>
+</html>
